@@ -181,7 +181,7 @@ The conversational sequence map contains two paths: the typed path is working; t
 |---|---|
 | `README.md` | Short project overview, current status, and documentation entry point |
 | `docs/PROJECT.md` | This setup record, architecture maps, status, privacy notes, milestones, and references |
-| `images/project.png` | Project image already present in the repository |
+| `images/project.png` | Existing project illustration |\n| `images/proprio.png` | Blue-circle emoji identity for PROPRIO |
 | `resources/` | Project resources; currently includes a placeholder and a project link |
 | `.github/` | GitHub project metadata / placeholder |
 | `.gitignore` | Ignores local `src/`, icon files, and macOS `.DS_Store` |
