@@ -1,143 +1,147 @@
-# Assistente local no Mac — projeto e registro de instalação
+# Local Alexa for Mac — Project Guide
 
-**Estado do registro:** 12 de novembro de 2026  
-**Máquina-alvo:** Mac mini M4, 16 GB de memória unificada  
-**Objetivo:** construir incrementalmente uma assistente pessoal que converse localmente, fale as respostas e, depois, aceite comandos por voz e execute ferramentas controladas.
+**Status updated:** November 12, 2026  
+**Target machine:** Mac mini M4, 16 GB unified memory  
+**Repository:** [enogrob/project-alexa-in-mac](https://github.com/enogrob/project-alexa-in-mac)
 
-> Este documento registra o que foi efetivamente informado e testado nesta conversa. “Planejado” não significa implementado nem validado.
+> This guide separates completed and observed work from planned behavior. Items marked planned are not implemented or verified yet.
 
-## 1. Resumo do estado atual
+## Contents
 
-| Parte | Estado | Evidência registrada |
+- [Project overview](#project-overview)
+- [Current status](#current-status)
+- [Architecture](#architecture)
+- [Installation and setup](#installation-and-setup)
+- [Repository contents](#repository-contents)
+- [Privacy and current limits](#privacy-and-current-limits)
+- [Next milestones](#next-milestones)
+- [References](#references)
+
+## Project overview
+
+Build a local-first voice assistant for macOS in small, verifiable steps. The initial prototype combines a local language model, typed chat, and spoken replies. The next milestone is connecting microphone transcription to that conversation loop.
+
+The project uses the visual profile `visual_profile: :conversational`: diagrams use familiar participant names and describe an exchange with the assistant. Mermaid is the diagram format; the diagrams are editorial architecture maps, not a formal ZOAT runtime specification.
+
+## Current status
+
+| Component | Status | Evidence / notes |
 |---|---|---|
-| Ollama | Instalado e funcionando | `ollama list` mostra `qwen3:4b` e `qwen2.5:0.5b`; respostas obtidas do modelo |
-| Qwen3 4B | Instalado | `ollama list`: 2,5 GB; modelo respondeu em português |
-| Aplicação Python de terminal | Criada e executada | `~/assistente_local.py`; enviou pergunta ao Ollama e exibiu a resposta |
-| Fala do macOS | Testada e funcionando | `say` falou a frase de teste; o script também leu resposta em voz alta |
-| Homebrew | Instalado | `brew --version` retornou `Homebrew 7.0.11` |
-| whisper.cpp | Instalado | `whisper-stream --help` exibiu opções e carregou backend Metal para Apple M4 |
-| Modelo Whisper base | Baixado | `~/Models/whisper/ggml-base.bin`; download relatado como 141 MB |
-| Entrada pelo microfone | **Capturada; qualidade inicial a revisar** | `whisper-stream` abriu em português e gerou texto, mas a amostra misturou inglês e português |
-| Integração voz → Ollama | **Ainda não implementada** | Whisper ainda não está ligado ao script da assistente |
-| Memória persistente, agenda e ferramentas | **Planejadas** | Ainda não foram implementadas |
+| Ollama | Installed and working | Local model responses were received |
+| Qwen3 4B | Installed | `ollama list` showed 2.5 GB |
+| Qwen2.5 0.5B | Installed | Initial small-model test; response quality was limited |
+| Python terminal prototype | Created and run | `~/assistente_local.py` accepted typed prompts and called Ollama |
+| macOS speech output | Working | `say` test succeeded; assistant reply was spoken |
+| Homebrew | Installed | `brew --version` returned Homebrew 7.0.11 |
+| whisper.cpp | Installed | `whisper-stream --help` ran and identified Apple M4 Metal backend |
+| Whisper base model | Downloaded | `~/Models/whisper/ggml-base.bin`, approximately 141 MB |
+| Microphone capture | Observed working | `whisper-stream` displayed transcribed text |
+| Portuguese transcription quality | Under review | Initial output: `[Música] Hello, hello. Tudo bem com vocês?` while configured with `-l pt` |
+| Whisper-to-assistant handoff | Not implemented | Transcription has not yet been connected to the Python app |
+| Persistent memory, calendar, tools | Planned | Not implemented |
 
-## 2. Arquitetura
+The Python prototype is currently on the Mac at `~/assistente_local.py`; its source has not yet been committed to this repository.
 
-### Fluxo funcional implementado até aqui
+## Architecture
 
-```mermaid
-flowchart LR
-    U[Pessoa digita no Terminal] --> P[Assistente Python]
-    P -->|HTTP local: localhost:11434/api/chat| O[Ollama]
-    O --> Q[Qwen3 4B]
-    Q -->|resposta| P
-    P -->|texto| S[Comando say do macOS]
-    S --> U
-```
+### Conversational interaction map
 
-O modelo e a aplicação conversam pela API local do Ollama. O script conserva o histórico apenas na memória do processo: ao encerrar o programa, o histórico da sessão desaparece. A fala é feita pelo utilitário nativo `say`.
-
-### Próximo fluxo a validar e integrar
+This map shows the working typed path and the intended spoken path. Microphone capture has been observed; the Whisper-to-assistant handoff remains pending.
 
 ```mermaid
-flowchart LR
-    M[Microfone] --> W[whisper.cpp: whisper-stream]
-    W -->|transcrição em português| P[Assistente Python]
-    P --> O[Ollama + Qwen3 4B]
-    O -->|resposta| P
-    P --> S[say: fala local]
+sequenceDiagram
+    actor You as 👤 You
+    participant Whisper as 🎙️ Whisper
+    participant Assistant as 🧩 Assistant
+    participant Ollama as 🧠 Ollama / Qwen3
+    participant Say as 🔊 macOS say
+
+    alt Current path — typed prompt
+        You->>Assistant: Type a request
+    else Planned path — spoken prompt
+        You->>Whisper: Speak a request
+        Whisper-->>Assistant: Send the transcription
+        Note over Whisper,Assistant: Capture works; handoff is not implemented and transcript quality needs review
+    end
+
+    Assistant->>Ollama: POST to localhost:11434/api/chat
+    Ollama-->>Assistant: Return reply text
+    Assistant->>Say: Read the reply aloud
+    Say-->>You: Play spoken response
 ```
 
-A caixa Whisper está instalada e o modelo foi baixado, mas a captura do microfone e a passagem da transcrição para o script ainda precisam ser testadas.
+**Reading key:** The current typed path reaches the local Ollama API and the reply is spoken by macOS. The spoken path is the next integration target; the diagram does not claim that this handoff already works.
 
-### Relação de projeto com o fluxo ZOAT/IOP
+### ZOAT / IOP design correspondence
 
-Esta relação é um **mapa de projeto**, não um runtime ZOAT implementado. A assistente pode evoluir seguindo a ordem intenção → compreensão → realização; uma ação executável só deve ser proposta depois de interpretar o pedido e verificar que há informação suficiente.
+This is a conceptual design aid, not an implemented ZOAT or HOLOFLUX runtime. It applies the project principle that the assistant should understand a request and check sufficiency before realizing a response or action.
 
 ```mermaid
 flowchart TD
-    I[Pedido falado ou digitado] --> T[Transcrição, quando houver voz]
-    T --> C[Compreensão do pedido e checagem de suficiência]
-    C -->|suficiente| X[Resposta ou ferramenta autorizada]
-    C -->|insuficiente| Q[Perguntar ou pedir confirmação]
-    Q --> C
-    X --> F[Resposta textual e falada]
+    R("🗣️ Request") --> U("🧭 Understand intent and context")
+    U --> S{"🔎 Enough information?"}
+    S -->|No| C("💬 Ask a clarifying question")
+    C --> U
+    S -->|Yes| X("⚙️ Reply or consider an authorized tool")
+    X --> E("🔊 Speak the response")
 ```
 
-**Leitura do mapa:** caixas representam etapas previstas na aplicação. As setas representam a ordem do fluxo, não garantias de que o modelo compreendeu corretamente. Para agenda, arquivos ou controle do computador, validações no código devem limitar o que a IA pode fazer; não basta confiar no texto gerado pelo modelo.
+**Reading key:** The arrows express a proposed order. The model's answer does not prove that understanding is correct. Tool execution, calendar changes, and computer control are not implemented; future tools should use explicit code-side permissions and confirmation.
 
-## 3. Componentes e responsabilidades
+## Installation and setup
 
-| Componente | Papel | Onde está / estado |
-|---|---|---|
-| macOS `say` | Síntese de fala local | Disponível no sistema e testado |
-| Homebrew | Instalação de ferramentas | Instalado |
-| Ollama | Servidor local de modelos e API | Instalado; API usada em `http://localhost:11434` |
-| Qwen3 4B | Geração de texto e diálogo | Instalado; arquivo/modelo ocupa cerca de 2,5 GB segundo `ollama list` |
-| Python 3 | Orquestração do diálogo e chamada ao `say` | Script em `~/assistente_local.py` |
-| whisper.cpp | Reconhecimento local de áudio | Instalado; ferramenta `whisper-stream` disponível |
-| `ggml-base.bin` | Pesos do modelo Whisper | Baixado em `~/Models/whisper/ggml-base.bin`; ainda não testado com o microfone |
+### 1. Install Ollama and download a model
 
-## 4. Instalação e comandos usados
+Ollama was already present on the project Mac. Its official macOS installer is available at [ollama.com/download/mac](https://ollama.com/download/mac).
 
-### Ollama e modelo
-
-O Ollama já estava instalado antes desta etapa. O modelo pequeno inicial era `qwen2.5:0.5b`; ele respondeu de modo limitado. O Qwen3 4B foi então instalado e confirmado:
+The installed models were confirmed with:
 
 ```bash
 ollama list
+```
+
+Run the conversational model with:
+
+```bash
 ollama run qwen3:4b
 ```
 
-Saída registrada de `ollama list`:
+The smaller `qwen2.5:0.5b` model was used as an initial installation check. It worked but gave a weak answer; Qwen3 4B responded more clearly.
 
-```text
-NAME            ID              SIZE
-qwen3:4b        359d7dd4bcda    2.5 GB
-qwen2.5:0.5b    a8b0c5157701    397 MB
-```
-
-### Teste de fala local
+### 2. Test local macOS speech
 
 ```bash
-say "Olá, Roberto. Estou funcionando no seu Mac."
+say "Hello, Roberto. I am running on your Mac."
 ```
 
-### Aplicação de chat e fala
+### 3. Run the text-and-speech prototype
 
-O script foi criado como `~/assistente_local.py`. Seu comportamento é: ler texto do Terminal, mandar o histórico da sessão ao endpoint local `/api/chat` do Ollama com `qwen3:4b`, imprimir a resposta e falar essa resposta com `say`. Digite `sair` para encerrar.
-
-Execução:
+The Python prototype reads a prompt from the Terminal, calls the Ollama chat endpoint at `http://localhost:11434/api/chat`, prints the answer, and passes it to macOS `say`.
 
 ```bash
 python3 ~/assistente_local.py
 ```
 
-A aplicação foi executada e respondeu a uma pergunta, com saída textual e fala confirmadas pelo usuário. O código exato foi compartilhado na conversa que originou esse projeto; se for necessário recriá-lo ou alterá-lo, convém partir daquele bloco ou conferir a cópia atual em `~/assistente_local.py` no Mac.
+Type a prompt at `Você:` and type `sair` to quit. The script keeps conversation history in process memory only; it is lost when the program exits.
 
-### Homebrew e Whisper.cpp
+### 4. Install whisper.cpp and fetch the model
+
+Homebrew is installed on the Mac. The recorded setup commands are:
 
 ```bash
-brew --version
 brew install whisper.cpp
-whisper-stream --help
-```
-
-O comando de ajuda mostrou as opções de captura, idioma, modelo, threads e duração. A saída também identificou GPU Apple M4 via Metal e memória unificada.
-
-### Download do modelo Whisper
-
-Comando executado:
-
-```bash
 mkdir -p ~/Models/whisper
 curl -L "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin" \
   -o ~/Models/whisper/ggml-base.bin
 ```
 
-O usuário informou que o download terminou com cerca de 141 MB transferidos.
+The help command was verified:
 
-### Próximo teste: transcrição do microfone
+```bash
+whisper-stream --help
+```
+
+### 5. Test microphone transcription
 
 ```bash
 whisper-stream \
@@ -146,38 +150,48 @@ whisper-stream \
   -t 4
 ```
 
-Falar uma frase em português e observar se aparece transcrita. Se o macOS pedir permissão de microfone para o Terminal, concedê-la. Encerrar com **Control+C**. O teste confirmou captura e transcrição de áudio pelo microfone. A primeira amostra retornou `[Música] Hello, hello. Tudo bem com vocês?`, apesar de `-l pt`; portanto, a captura funciona, mas a qualidade/idioma ainda precisa ser avaliada. Para encerrar, usar **Control+C**.
+The Mac displayed `[Start speaking]` and transcribed speech. The first observed output mixed English and Portuguese, so test more short Portuguese phrases and review model behavior before connecting it to the assistant. Stop the stream with **Control+C**. Allow Terminal microphone access if macOS requests it.
 
-## 5. Privacidade e limites atuais
+## Repository contents
 
-- A inferência de texto ocorre no Ollama local e a saída de fala usa `say` local.
-- A instalação dos aplicativos e o download de modelos exigem internet; isso não significa que as conversas durante uso local sejam enviadas à nuvem.
-- A captura do microfone ainda não foi confirmada. O próximo teste depende de permissão do macOS e deve ser verificado na máquina.
-- O histórico do script está apenas na memória do processo; não existe ainda armazenamento de longo prazo.
-- Agenda, câmera, reconhecimento facial, controle geral do computador, interface móvel e ferramentas não fazem parte da versão atual.
-- Antes de adicionar ações sobre calendário, arquivos ou sistema, é necessário implementar permissões explícitas, validações determinísticas e confirmação para ações com efeitos externos ou difíceis de desfazer.
+| Path | Purpose |
+|---|---|
+| `README.md` | Short project overview, current status, and documentation entry point |
+| `docs/PROJECT.md` | This setup record, architecture maps, status, privacy notes, milestones, and references |
+| `images/project.png` | Project image already present in the repository |
+| `resources/` | Project resources; currently includes a placeholder and a project link |
+| `.github/` | GitHub project metadata / placeholder |
+| `.gitignore` | Ignores local `src/`, icon files, and macOS `.DS_Store` |
 
-## 6. Próximas etapas sugeridas
+Model weights, personal audio, and local configuration should stay out of Git unless the repository intentionally establishes a safe, documented way to distribute them.
 
-1. Testar `whisper-stream` com `ggml-base.bin` e verificar permissões do microfone.
-2. Integrar a entrada transcrita ao ciclo Ollama → resposta → `say`, evitando enviar fragmentos repetidos como comandos separados.
-3. Separar a aplicação em módulos pequenos: captura/transcrição, diálogo, síntese e ferramentas.
-4. Persistir memória local de forma explícita, com controle para consultar, corrigir e apagar dados salvos.
-5. Adicionar uma primeira ferramenta de baixo risco (por exemplo, consulta de data/hora local), seguida de agenda com confirmação antes de criar ou alterar eventos.
-6. Só depois avaliar controle do Mac, interface gráfica ou integração com dispositivos.
+## Privacy and current limits
 
-## 7. Referências
+- Ollama serves the model locally, and the prototype calls `localhost`; macOS `say` performs speech output on the Mac.
+- whisper.cpp runs transcription locally. Model installation and package setup require internet access, but that is separate from local inference.
+- The microphone test showed transcription output, but language accuracy needs further review.
+- The current conversation history is temporary process memory, not durable assistant memory.
+- No calendar, camera, face recognition, mobile app, or general computer-control feature has been implemented.
+- Future tools must have narrow permissions, validate inputs in code, and ask for confirmation before consequential changes. Do not rely on model text alone to authorize an action.
 
-- [Ollama para macOS — instalação oficial](https://ollama.com/download/mac)
-- [Qwen3 4B no catálogo do Ollama](https://ollama.com/library/qwen3:4b)
-- [API de chat do Ollama](https://github.com/ollama/ollama/blob/main/docs/api.md)
-- [whisper.cpp — repositório e documentação](https://github.com/ggml-org/whisper.cpp)
-- [Fórmula Homebrew do whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)
-- [Modelos GGML do whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp/tree/main)
+## Next milestones
+
+1. Evaluate Whisper transcription with several short Portuguese samples and document the result.
+2. Connect completed transcription segments to the Python assistant without repeatedly submitting partial fragments.
+3. Refactor the prototype into separate input/transcription, dialogue, speech, and tool modules.
+4. Add optional, user-inspectable local memory with clear edit and delete behavior.
+5. Add one low-risk read-only tool, then calendar access with confirmation before creating or changing events.
+6. Consider a graphical interface and broader computer control only after the text-and-voice loop is reliable.
+
+## References
+
+- [Ollama for macOS — official download](https://ollama.com/download/mac)
+- [Qwen3 model library entry](https://ollama.com/library/qwen3:4b)
+- [Ollama chat API documentation](https://github.com/ollama/ollama/blob/main/docs/api.md)
+- [whisper.cpp repository and documentation](https://github.com/ggml-org/whisper.cpp)
+- [Homebrew formula for whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)
+- [whisper.cpp GGML models](https://huggingface.co/ggerganov/whisper.cpp/tree/main)
 
 ---
 
-**Próxima ação concreta:** melhorar e verificar a transcrição em português, depois integrar a entrada de voz ao ciclo da assistente. A integração voz → Ollama → `say` ainda não foi implementada.
-
-
-> Repositório do projeto: https://github.com/enogrob/project-alexa-in-mac
+**Next action:** review Portuguese transcription quality, then implement the Whisper → assistant → Ollama → macOS speech loop.
