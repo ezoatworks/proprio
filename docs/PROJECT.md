@@ -21,7 +21,7 @@
 
 Build a local-first voice assistant for macOS in small, verifiable steps. The initial prototype combines a local language model, typed chat, and spoken replies. The next milestone is connecting microphone transcription to that conversation loop.
 
-The project uses the visual profile `visual_profile: :conversational`: diagrams use familiar participant names and describe an exchange with the assistant. Mermaid is the diagram format; the diagrams are editorial architecture maps, not a formal ZOAT runtime specification.
+The project uses [zoat-visual-mermaid](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid) with `visual_profile: :conversational`. Mermaid diagrams use concise, conversational labels, functional emoji, natural capsule geometry for flowcharts, and labeled phase boundaries where they clarify the process. These are editable architecture maps, not a formal ZOAT runtime specification.
 
 ## Current status
 
@@ -61,7 +61,6 @@ sequenceDiagram
     else Planned path — spoken prompt
         You->>Whisper: Speak a request
         Whisper-->>Assistant: Send the transcription
-        Note over Whisper,Assistant: Capture works; handoff is not implemented and transcript quality needs review
     end
 
     Assistant->>Ollama: POST to localhost:11434/api/chat
@@ -78,12 +77,34 @@ This is a conceptual design aid, not an implemented ZOAT or HOLOFLUX runtime. It
 
 ```mermaid
 flowchart TD
-    R("🗣️ Request") --> U("🧭 Understand intent and context")
-    U --> S{"🔎 Enough information?"}
-    S -->|No| C("💬 Ask a clarifying question")
-    C --> U
-    S -->|Yes| X("⚙️ Reply or consider an authorized tool")
-    X --> E("🔊 Speak the response")
+    R(["🗣️ Request"])
+
+    subgraph Inquiry["🧭 Understand"]
+        U(["🔎 Intent and context"])
+        S(["❓ Enough information?"])
+        C(["💬 Clarify request"])
+        U --> S
+        S -->|No| C
+        C --> U
+    end
+
+    subgraph Response["⚙️ Respond"]
+        A(["🧠 Prepare response"])
+        E(["🔊 Speak response"])
+        A --> E
+    end
+
+    R --> U
+    S -->|Yes| A
+
+    style R fill:#D6EAF8,stroke:#496F91,color:#3E342C
+    style U fill:#FFE4A8,stroke:#936600,color:#3E342C
+    style S fill:#F2D4E8,stroke:#92517D,color:#3E342C
+    style C fill:#D6EAF8,stroke:#496F91,color:#3E342C
+    style A fill:#DDEDC0,stroke:#607C2E,color:#3E342C
+    style E fill:#CDEEE4,stroke:#317C6B,color:#3E342C
+    style Inquiry fill:#FFF8DC,stroke:#D6BD72,color:#3E342C
+    style Response fill:#F5F5F2,stroke:#B8BAB4,color:#3E342C
 ```
 
 **Reading key:** The arrows express a proposed order. The model's answer does not prove that understanding is correct. Tool execution, calendar changes, and computer control are not implemented; future tools should use explicit code-side permissions and confirmation.
@@ -152,6 +173,8 @@ whisper-stream \
 
 The Mac displayed `[Start speaking]` and transcribed speech. The first observed output mixed English and Portuguese, so test more short Portuguese phrases and review model behavior before connecting it to the assistant. Stop the stream with **Control+C**. Allow Terminal microphone access if macOS requests it.
 
+The conversational sequence map contains two paths: the typed path is working; the spoken path is a target flow. The handoff from Whisper to the Python assistant is still pending. That status is stated here rather than in a Mermaid note so the sequence diagram remains compatible with the target renderer.
+
 ## Repository contents
 
 | Path | Purpose |
@@ -191,6 +214,7 @@ Model weights, personal audio, and local configuration should stay out of Git un
 - [whisper.cpp repository and documentation](https://github.com/ggml-org/whisper.cpp)
 - [Homebrew formula for whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)
 - [whisper.cpp GGML models](https://huggingface.co/ggerganov/whisper.cpp/tree/main)
+- [ZOAT Visual Mermaid skill](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid)
 
 ---
 
