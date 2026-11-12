@@ -23,7 +23,7 @@ The current prototype accepts typed prompts, sends them to a local Ollama model,
 
 ## Documentation
 
-Read the full [project guide](docs/PROJECT.md) for the setup record, conversational architecture diagrams, repository contents, privacy limits, references, and next milestones. The guide uses the requested `visual_profile: :conversational` diagram style.
+Read the full [project guide](docs/PROJECT.md) for the setup record, conversational architecture diagrams, repository contents, privacy limits, references, and next milestones. Its diagrams follow [`zoat-visual-mermaid`](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid) with `visual_profile: :conversational`.
 
 ## Next milestone
 
