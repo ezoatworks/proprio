@@ -1,19 +1,30 @@
 # Local Alexa for Mac
 
-A local-first voice assistant project for macOS, starting with Ollama, Qwen3 4B, the native macOS `say` command, and whisper.cpp.
+A local-first voice assistant project for macOS, built incrementally with Ollama, Qwen3 4B, whisper.cpp, and native macOS speech.
 
-## Project status
+## Contents
 
-- Local text chat with Qwen3 4B is working through Ollama.
-- The Python terminal prototype calls Ollama locally and speaks replies with `say`.
-- whisper.cpp is installed and its base model is downloaded.
-- Microphone capture/transcription has been observed. The initial Portuguese test mixed English and Portuguese, so transcription quality still needs review.
-- Speech-to-assistant integration, persistent memory, calendar actions, and computer-control tools are future work.
+- [Project overview](#project-overview)
+- [Current status](#current-status)
+- [Documentation](#documentation)
+- [Next milestone](#next-milestone)
+
+## Project overview
+
+The current prototype accepts typed prompts, sends them to a local Ollama model, and speaks the reply with macOS `say`. Microphone capture has been observed with whisper.cpp. Connecting transcription to the assistant is the next integration task.
+
+## Current status
+
+- Ollama and Qwen3 4B are installed and responding locally.
+- The Python terminal prototype has produced and spoken a reply.
+- whisper.cpp and its base model are installed; microphone transcription produced text.
+- The first sample mixed English and Portuguese despite the `-l pt` setting, so transcription quality needs review.
+- Persistent memory, calendar actions, and computer-control tools are planned, not implemented.
 
 ## Documentation
 
-See [docs/PROJECT.md](docs/PROJECT.md) for the installation record, architecture diagrams, component responsibilities, privacy boundaries, references, and next steps.
+Read the full [project guide](docs/PROJECT.md) for the setup record, conversational architecture diagrams, repository contents, privacy limits, references, and next milestones. The guide uses the requested `visual_profile: :conversational` diagram style.
 
-## Repository
+## Next milestone
 
-[enogrob/project-alexa-in-mac](https://github.com/enogrob/project-alexa-in-mac)
+Evaluate Portuguese transcription quality, then connect Whisper to the existing Ollama-and-speech loop.
