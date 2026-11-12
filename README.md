@@ -7,7 +7,7 @@ A local-first voice assistant project for macOS, built incrementally with Ollama
 - [Project overview](#project-overview)
 - [Current status](#current-status)
 - [Documentation](#documentation)
-- [Next milestone](#next-milestone)
+- [Progress checklist](#progress-checklist)
 
 ## Project overview
 
@@ -20,6 +20,29 @@ The current prototype accepts typed prompts, sends them to a local Ollama model,
 - whisper.cpp and its base model are installed; microphone transcription produced text.
 - The first sample mixed English and Portuguese despite the `-l pt` setting, so transcription quality needs review.
 - Persistent memory, calendar actions, and computer-control tools are planned, not implemented.
+
+## Progress checklist
+
+### Done
+
+- [x] Local Ollama chat with Qwen3 4B.
+- [x] Typed Python prototype sends prompts to Ollama and speaks replies with macOS `say`.
+- [x] whisper.cpp installed and base model downloaded.
+- [x] Microphone capture produced a transcription.
+
+### In progress
+
+- [ ] Review Portuguese transcription quality; the first sample mixed English and Portuguese.
+
+### Remaining
+
+- [ ] Connect Whisper to the assistant.
+- [ ] Commit the local prototype source and refactor the app into modules.
+- [ ] Add inspectable local memory and a first read-only tool.
+- [ ] Add calendar actions with explicit permission and confirmation.
+- [ ] Consider a graphical interface and broader computer control after the voice loop is reliable.
+
+See the detailed [project checklist and notes](docs/PROJECT.md#progress-checklist).
 
 ## Documentation
 
