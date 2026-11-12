@@ -1,8 +1,9 @@
-# Local Alexa for Mac — Project Guide
+# Proprio — Project Guide
 
 **Status updated:** November 12, 2026  
 **Target machine:** Mac mini M4, 16 GB unified memory  
-**Repository:** [enogrob/project-alexa-in-mac](https://github.com/enogrob/project-alexa-in-mac)
+**Current repository:** [enogrob/project-alexa-in-mac](https://github.com/enogrob/project-alexa-in-mac)  
+**Intended destination:** [ezoatworks/proprio](https://github.com/ezoatworks/proprio) — transfer pending
 
 > This guide separates completed and observed work from planned behavior. Items marked planned are not implemented or verified yet.
 
@@ -19,9 +20,9 @@
 
 ## Project overview
 
-Build a local-first voice assistant for macOS in small, verifiable steps. The initial prototype combines a local language model, typed chat, and spoken replies. The next milestone is connecting microphone transcription to that conversation loop.
+Proprio is a local-first voice assistant project for macOS in small, verifiable steps. The initial prototype combines a local language model, typed chat, and spoken replies. The next milestone is connecting microphone transcription to that conversation loop.
 
-The project uses [zoat-visual-mermaid](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid) with `visual_profile: :conversational`. Mermaid diagrams use concise, conversational labels, functional emoji, natural capsule geometry for flowcharts, and labeled phase boundaries where they clarify the process. These are editable architecture maps, not a formal ZOAT runtime specification.
+The name Proprio is inspired by David Bohm's phrase “proprioception of thought”; this is a conceptual naming inspiration, not a claim that the software implements Bohm's philosophy. The project uses [zoat-visual-mermaid](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid) with `visual_profile: :conversational`. Mermaid diagrams use concise, conversational labels, functional emoji, natural capsule geometry for flowcharts, and labeled phase boundaries where they clarify the process. These are editable architecture maps, not a formal ZOAT runtime specification.
 
 ## Current status
 
