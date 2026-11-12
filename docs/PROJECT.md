@@ -14,7 +14,7 @@
 - [Installation and setup](#installation-and-setup)
 - [Repository contents](#repository-contents)
 - [Privacy and current limits](#privacy-and-current-limits)
-- [Next milestones](#next-milestones)
+- [Progress checklist](#progress-checklist)
 - [References](#references)
 
 ## Project overview
@@ -197,14 +197,30 @@ Model weights, personal audio, and local configuration should stay out of Git un
 - No calendar, camera, face recognition, mobile app, or general computer-control feature has been implemented.
 - Future tools must have narrow permissions, validate inputs in code, and ask for confirmation before consequential changes. Do not rely on model text alone to authorize an action.
 
-## Next milestones
+## Progress checklist
 
-1. Evaluate Whisper transcription with several short Portuguese samples and document the result.
-2. Connect completed transcription segments to the Python assistant without repeatedly submitting partial fragments.
-3. Refactor the prototype into separate input/transcription, dialogue, speech, and tool modules.
-4. Add optional, user-inspectable local memory with clear edit and delete behavior.
-5. Add one low-risk read-only tool, then calendar access with confirmation before creating or changing events.
-6. Consider a graphical interface and broader computer control only after the text-and-voice loop is reliable.
+### Completed
+
+- [x] Install and verify Ollama on the Mac.
+- [x] Download Qwen3 4B and confirm it responds locally.
+- [x] Test macOS `say` for local spoken output.
+- [x] Create and run the Python terminal prototype for typed prompt → Ollama → spoken reply.
+- [x] Install whisper.cpp and download `ggml-base.bin`.
+- [x] Confirm microphone capture and observe a Whisper transcription.
+
+### In progress
+
+- [ ] Review Portuguese transcription quality with several short samples. The first sample mixed English and Portuguese even with `-l pt`.
+
+### Remaining
+
+- [ ] Connect Whisper transcription to the Python assistant, handling complete utterances without repeatedly submitting partial fragments.
+- [ ] Commit the currently local `~/assistente_local.py` source to this repository so setup is reproducible.
+- [ ] Refactor input/transcription, dialogue, speech, and tools into separate modules.
+- [ ] Add optional local persistent memory with inspect, edit, and delete controls.
+- [ ] Add a low-risk read-only tool.
+- [ ] Add calendar access with explicit permission and confirmation before creating or changing events.
+- [ ] Consider a graphical interface and broader computer control after the voice loop is reliable.
 
 ## References
 
