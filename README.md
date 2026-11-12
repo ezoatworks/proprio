@@ -1,8 +1,8 @@
-# Proprio
+# PROPRIO
 
 A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B, whisper.cpp, and native macOS speech.
 
-**Name:** Proprio, inspired by David Bohm's phrase “proprioception of thought.” This is a conceptual naming inspiration, not a claim that the software implements Bohm's philosophy.
+**Name:** PROPRIO, inspired by David Bohm's phrase “proprioception of thought.” This is a conceptual naming inspiration, not a claim that the software implements Bohm's philosophy.
 
 **Repository:** [ezoatworks/proprio](https://github.com/ezoatworks/proprio) (private)
 
@@ -15,7 +15,7 @@ A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B,
 
 ## Project overview
 
-Proprio is a local-first voice assistant prototype for macOS. Its current working path accepts typed prompts, sends them to a local Ollama model, and speaks the reply with macOS `say`. Microphone capture has been observed with whisper.cpp; connecting its transcription to the assistant remains the next integration task.
+PROPRIO is a local-first voice assistant prototype for macOS. Its current working path accepts typed prompts, sends them to a local Ollama model, and speaks the reply with macOS `say`. Microphone capture has been observed with whisper.cpp; connecting its transcription to the assistant remains the next integration task.
 
 ## Current status
 
