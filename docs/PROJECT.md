@@ -2,8 +2,7 @@
 
 **Status updated:** November 12, 2026  
 **Target machine:** Mac mini M4, 16 GB unified memory  
-**Current repository:** [enogrob/project-alexa-in-mac](https://github.com/enogrob/project-alexa-in-mac)  
-**Intended destination:** [ezoatworks/proprio](https://github.com/ezoatworks/proprio) — transfer pending
+**Repository:** [ezoatworks/proprio](https://github.com/ezoatworks/proprio) (private)
 
 > This guide separates completed and observed work from planned behavior. Items marked planned are not implemented or verified yet.
 
