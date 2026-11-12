@@ -1,6 +1,10 @@
-# Local Alexa for Mac
+# Proprio
 
-A local-first voice assistant project for macOS, built incrementally with Ollama, Qwen3 4B, whisper.cpp, and native macOS speech.
+A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B, whisper.cpp, and native macOS speech.
+
+**Name:** Proprio, inspired by David Bohm's phrase “proprioception of thought.” This is a conceptual naming inspiration, not a claim that the software implements Bohm's philosophy.
+
+**Repository move:** The project is currently hosted at [enogrob/project-alexa-in-mac](https://github.com/enogrob/project-alexa-in-mac). Its intended destination is [ezoatworks/proprio](https://github.com/ezoatworks/proprio); repository transfer is still pending.
 
 ## Contents
 
@@ -11,7 +15,7 @@ A local-first voice assistant project for macOS, built incrementally with Ollama
 
 ## Project overview
 
-The current prototype accepts typed prompts, sends them to a local Ollama model, and speaks the reply with macOS `say`. Microphone capture has been observed with whisper.cpp. Connecting transcription to the assistant is the next integration task.
+Proprio is a local-first voice assistant prototype for macOS. Its current working path accepts typed prompts, sends them to a local Ollama model, and speaks the reply with macOS `say`. Microphone capture has been observed with whisper.cpp; connecting its transcription to the assistant remains the next integration task.
 
 ## Current status
 
@@ -41,13 +45,14 @@ The current prototype accepts typed prompts, sends them to a local Ollama model,
 - [ ] Add inspectable local memory and a first read-only tool.
 - [ ] Add calendar actions with explicit permission and confirmation.
 - [ ] Consider a graphical interface and broader computer control after the voice loop is reliable.
+- [ ] Transfer the repository to `ezoatworks/proprio`.
 
 See the detailed [project checklist and notes](docs/PROJECT.md#progress-checklist).
 
 ## Documentation
 
-Read the full [project guide](docs/PROJECT.md) for the setup record, conversational architecture diagrams, repository contents, privacy limits, references, and next milestones. Its diagrams follow [`zoat-visual-mermaid`](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid) with `visual_profile: :conversational`.
+Read the full [project guide](docs/PROJECT.md) for the setup record, conversational architecture diagrams, repository contents, privacy limits, references, and milestones. Its diagrams follow [zoat-visual-mermaid](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid) with `visual_profile: :conversational`.
 
 ## Next milestone
 
-Evaluate Portuguese transcription quality, then connect Whisper to the existing Ollama-and-speech loop.
+Review Portuguese transcription quality, connect Whisper to the assistant, and then complete the repository transfer.
