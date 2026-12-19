@@ -29,6 +29,8 @@ PROPRIO is a local-first voice assistant prototype for macOS. Its current workin
 
 ### Done
 
+- [x] Implement push-to-talk Whisper handoff in `proprio/` (Mac verification pending).
+
 - [x] Local Ollama chat with Qwen3 4B.
 - [x] Typed Python prototype sends prompts to Ollama and speaks replies with macOS `say`.
 - [x] whisper.cpp installed and base model downloaded.
@@ -41,8 +43,7 @@ PROPRIO is a local-first voice assistant prototype for macOS. Its current workin
 
 ### Remaining
 
-- [x] Implement push-to-talk Whisper handoff in `proprio/` (Mac verification pending).
-- [ ] Commit the local prototype source and refactor the app into modules.
+- [ ] Compare the original local prototype with the new modular implementation on the Mac.
 - [ ] Add inspectable local memory and a first read-only tool.
 - [ ] Add calendar actions with explicit permission and confirmation.
 - [ ] Consider a graphical interface and broader computer control after the voice loop is reliable.
