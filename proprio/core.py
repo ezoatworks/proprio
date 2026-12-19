@@ -1,5 +1,6 @@
 """Local recording, transcription, dialogue and speech adapters."""
 import json
+import os
 import signal
 import subprocess
 import urllib.request
@@ -42,4 +43,5 @@ def chat(messages: list[dict], model: str) -> str:
 
 
 def speak(text: str) -> None:
-    subprocess.run(["say", "-f", "-"], input=text, text=True, check=True)
+    voice = os.environ.get("PROPRIO_VOICE") or "Luciana"
+    subprocess.run(["say", "-v", voice, "-f", "-"], input=text, text=True, check=True)
