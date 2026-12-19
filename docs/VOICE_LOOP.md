@@ -50,6 +50,23 @@ python3 -m proprio --language en
 python3 -m proprio --whisper-model ~/Models/whisper/ggml-base.bin --model qwen3:4b
 ```
 
+## Speech voice
+
+PROPRIO uses the macOS Brazilian Portuguese voice Luciana by default.
+List installed Brazilian Portuguese voices with:
+
+```bash
+say -v '?' | grep pt_BR
+```
+
+To select another installed voice for a session, set `PROPRIO_VOICE`:
+
+```bash
+PROPRIO_VOICE="Eddy (Portuguese (Brazil))" python3 -m proprio
+```
+
+The name must match the voice listing on your Mac.
+
 ## Verify
 
 ```bash
