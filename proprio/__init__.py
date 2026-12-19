@@ -1,0 +1,1 @@
+"""PROPRIO local voice assistant."""
