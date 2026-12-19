@@ -1,5 +1,7 @@
 # PROPRIO — Project Guide
 
+> The setup record below describes the November 12 baseline. This branch adds a push-to-talk implementation. See [Voice loop setup and verification](VOICE_LOOP.md) for the new code and pending macOS checks.
+
 **Status updated:** November 12, 2026  
 **Target machine:** Mac mini M4, 16 GB unified memory  
 **Repository:** [ezoatworks/proprio](https://github.com/ezoatworks/proprio) (private)
