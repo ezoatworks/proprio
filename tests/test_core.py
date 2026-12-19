@@ -26,11 +26,18 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(transcribe(audio, Path("model.bin"), "pt"), "Olá")
             self.assertIn("-otxt", run.call_args.args[0])
 
+    @patch.dict("os.environ", {"PROPRIO_VOICE": ""})
     @patch("proprio.core.subprocess.run")
     def test_speech_uses_stdin(self, run):
         speak("Olá")
-        self.assertEqual(run.call_args.args[0], ["say", "-f", "-"])
+        self.assertEqual(run.call_args.args[0], ["say", "-v", "Luciana", "-f", "-"])
         self.assertEqual(run.call_args.kwargs["input"], "Olá")
+
+    @patch.dict("os.environ", {"PROPRIO_VOICE": "Eddy (Portuguese (Brazil))"})
+    @patch("proprio.core.subprocess.run")
+    def test_speech_voice_override(self, run):
+        speak("Olá")
+        self.assertEqual(run.call_args.args[0], ["say", "-v", "Eddy (Portuguese (Brazil))", "-f", "-"])
 
 
 if __name__ == "__main__":
