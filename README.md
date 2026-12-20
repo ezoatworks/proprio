@@ -9,7 +9,7 @@ A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B,
 ## Contents
 
 - [Project overview](#project-overview)
-- [Architecture](#architecture)
+  - [Architecture](#architecture)
 - [Current status](#current-status)
 - [Quick start](#quick-start)
 - [Documentation](#documentation)
@@ -19,24 +19,43 @@ A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B,
 
 PROPRIO is a local-first voice assistant prototype for macOS. It supports push-to-talk voice input and typed prompts, local inference through Ollama, and spoken replies through native macOS speech. The Python CLI coordinates the adapters and maintains conversation history in memory for the current session.
 
-## Architecture
+### Architecture
+
+The diagram follows [zoat-visual-mermaid](https://github.com/enogrob/project-skills/tree/main/skills/zoat-visual-mermaid), using `visual_profile: :conversational`.
 
 The current implementation is a local, sequential voice pipeline with a human confirmation step before inference.
 
 ```mermaid
 flowchart TD
-    U[User] --> CLI[Python CLI]
-    CLI -->|Voice mode| R[SoX recorder]
-    R -->|Temporary WAV| W[whisper.cpp]
-    W -->|Transcript| C{Send?}
-    C -->|No| CLI
-    C -->|Yes| H[Session conversation history]
-    CLI -->|Text mode| H
-    H -->|Local HTTP API| O[Ollama]
-    O --> Q[Qwen3 4B]
-    Q -->|Generated reply| O
-    O -->|Response text| S[macOS say]
-    S -->|Luciana voice| U
+    U(["User"]):::io
+    subgraph MAC["Local macOS runtime"]
+        CLI(["Python CLI"]):::control
+        R(["SoX recorder"]):::io
+        W(["whisper.cpp"]):::io
+        C(["Send transcript?"]):::gate
+        H(["Session history"]):::control
+        O(["Ollama API"]):::model
+        Q(["Qwen3 4B"]):::model
+        S(["macOS say · Luciana"]):::io
+        CLI -->|Voice mode| R
+        R -->|Temporary WAV| W
+        W -->|Transcript| C
+        C -->|No| CLI
+        C -->|Yes| H
+        CLI -->|Text mode| H
+        H -->|Local HTTP| O
+        O --> Q
+        Q -->|Generated reply| O
+        O -->|Response text| P(["Print reply"]):::control
+        P --> S
+    end
+    U --> CLI
+    S -->|Spoken reply| U
+
+    classDef io fill:#CDEEE4,stroke:#317C6B,color:#3E342C;
+    classDef control fill:#D6EAF8,stroke:#496F91,color:#3E342C;
+    classDef gate fill:#FFE4A8,stroke:#936600,color:#3E342C;
+    classDef model fill:#E3D1F2,stroke:#8050A1,color:#3E342C;
 ```
 
 | Component | Responsibility |
