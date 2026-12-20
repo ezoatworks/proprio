@@ -9,6 +9,7 @@ A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B,
 ## Contents
 
 - [Project overview](#project-overview)
+- [Architecture](#architecture)
 - [Current status](#current-status)
 - [Quick start](#quick-start)
 - [Documentation](#documentation)
@@ -16,21 +17,53 @@ A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B,
 
 ## Project overview
 
-PROPRIO is a local-first voice assistant prototype for macOS. Its current working path accepts typed prompts, sends them to a local Ollama model, and speaks the reply with macOS `say`. A push-to-talk implementation now connects Whisper transcription to the assistant. Real microphone integration still needs verification on macOS.
+PROPRIO is a local-first voice assistant prototype for macOS. It supports push-to-talk voice input and typed prompts, local inference through Ollama, and spoken replies through native macOS speech. The Python CLI coordinates the adapters and maintains conversation history in memory for the current session.
+
+## Architecture
+
+The current implementation is a local, sequential voice pipeline with a human confirmation step before inference.
+
+```mermaid
+flowchart TD
+    U[User] --> CLI[Python CLI]
+    CLI -->|Voice mode| R[SoX recorder]
+    R -->|Temporary WAV| W[whisper.cpp]
+    W -->|Transcript| C{Send?}
+    C -->|No| CLI
+    C -->|Yes| H[Session conversation history]
+    CLI -->|Text mode| H
+    H -->|Local HTTP API| O[Ollama]
+    O --> Q[Qwen3 4B]
+    Q -->|Generated reply| O
+    O -->|Response text| S[macOS say]
+    S -->|Luciana voice| U
+```
+
+| Component | Responsibility |
+| --- | --- |
+| `proprio/__main__.py` | CLI, push-to-talk loop, confirmation, session history and error handling |
+| `proprio/core.py` | Recording, transcription, chat and speech adapters |
+| SoX | Captures mono 16 kHz audio, up to 60 seconds |
+| whisper.cpp | Converts audio to text locally; Portuguese is the default language |
+| Ollama / Qwen3 4B | Generates replies via the local `/api/chat` endpoint |
+| macOS say | Speaks replies using Luciana by default |
+| `tests/test_core.py` | Four mocked unit tests for chat, transcription and voice selection |
+
+Audio and transcription files are held in a temporary directory and removed after transcription. Conversation history is held in memory during the session, not persisted by PROPRIO. The model request uses localhost and waits for the complete response before speech begins. Persistent memory and external tools are future work, not part of this architecture.
 
 ## Current status
 
 - Ollama and Qwen3 4B are installed and responding locally.
 - The Python terminal prototype has produced and spoken a reply.
 - whisper.cpp and its base model are installed; microphone transcription produced text.
-- The first sample mixed English and Portuguese despite the `-l pt` setting, so transcription quality needs review.
+- A live voice-loop trial produced a correct transcript and a Portuguese reply. Luciana was selected after listening to installed Brazilian Portuguese voices; broader transcription and latency testing remains open.
 - Persistent memory, calendar actions, and computer-control tools are planned, not implemented.
 
 ## Progress checklist
 
 ### Done
 
-- [x] Implement push-to-talk Whisper handoff in `proprio/` (Mac verification pending).
+- [x] Implement push-to-talk Whisper handoff in `proprio/` (initial live trial completed).
 
 - [x] Local Ollama chat with Qwen3 4B.
 - [x] Typed Python prototype sends prompts to Ollama and speaks replies with macOS `say`.
@@ -44,7 +77,7 @@ PROPRIO is a local-first voice assistant prototype for macOS. Its current workin
 
 ### Remaining
 
-- [ ] Compare the original local prototype with the new modular implementation on the Mac.
+- [ ] Expand live testing across Portuguese utterances and measure response latency.
 - [ ] Add inspectable local memory and a first read-only tool.
 - [ ] Add calendar actions with explicit permission and confirmation.
 - [ ] Consider a graphical interface and broader computer control after the voice loop is reliable.
@@ -90,7 +123,7 @@ curl -L --fail https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-ba
 python3 -m unittest discover -s tests -v
 ```
 
-The three unit tests use mocks. They check the adapters without using the
+The four unit tests use mocks. They check the adapters without using the
 microphone or a live model.
 
 ### 3. Try the voice loop
@@ -104,6 +137,12 @@ python3 -m proprio
 3. Press Enter to stop, then review the transcription.
 4. Press Enter to send it, or type `n` to discard it.
 5. Listen for the spoken reply. Type `q` at the next recording prompt to quit.
+
+To select another installed macOS voice, set `PROPRIO_VOICE`, for example:
+
+```bash
+PROPRIO_VOICE="Luciana" python3 -m proprio
+```
 
 For a test without the microphone or Whisper:
 
@@ -121,4 +160,4 @@ Read the full [project guide](docs/PROJECT.md) for the setup record, conversatio
 
 ## Next milestone
 
-Verify the push-to-talk voice loop on the Mac and review Portuguese transcription quality.
+Evaluate Portuguese transcription accuracy and end-to-end latency across more live voice turns.
