@@ -27,16 +27,16 @@ The current implementation is a local, sequential voice pipeline with a human co
 
 ```mermaid
 flowchart TD
-    U(["User"]):::io
-    subgraph MAC["Local macOS runtime"]
-        CLI(["Python CLI"]):::control
-        R(["SoX recorder"]):::io
-        W(["whisper.cpp"]):::io
-        C(["Send transcript?"]):::gate
-        H(["Session history"]):::control
-        O(["Ollama API"]):::model
-        Q(["Qwen3 4B"]):::model
-        S(["macOS say · Luciana"]):::io
+    U(["👤 User"]):::io
+    subgraph MAC["💻 Local macOS runtime"]
+        CLI(["⚙️ Python CLI"]):::control
+        R(["🎙️ SoX recorder"]):::io
+        W(["📝 whisper.cpp"]):::io
+        C(["❓ Send transcript?"]):::gate
+        H(["💬 Session history"]):::control
+        O(["🔗 Ollama API"]):::model
+        Q(["🧠 Qwen3 4B"]):::model
+        S(["🔊 macOS say · Luciana"]):::io
         CLI -->|Voice mode| R
         R -->|Temporary WAV| W
         W -->|Transcript| C
@@ -46,7 +46,7 @@ flowchart TD
         H -->|Local HTTP| O
         O --> Q
         Q -->|Generated reply| O
-        O -->|Response text| P(["Print reply"]):::control
+        O -->|Response text| P(["📄 Print reply"]):::control
         P --> S
     end
     U --> CLI
