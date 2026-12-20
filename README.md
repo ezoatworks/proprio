@@ -1,3 +1,5 @@
+![PROPRIO — Your voice. Your AI. Your machine.](images/cover.webp)
+
 # PROPRIO
 
 A local-first AI assistant for macOS, built incrementally with Ollama, Qwen3 4B, whisper.cpp, and native macOS speech.
