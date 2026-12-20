@@ -28,6 +28,7 @@ The diagram follows [zoat-visual-mermaid](https://github.com/enogrob/project-ski
 The current implementation is a local, sequential voice pipeline with a human confirmation step before inference.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "13px"}, "flowchart": {"wrappingWidth": 200, "minNodeWidth": 0, "padding": 8}}}%%
 flowchart TD
     U(["👤 User"]):::io
     subgraph MAC["💻 Local macOS runtime"]
